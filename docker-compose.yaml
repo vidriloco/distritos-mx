@@ -1,0 +1,39 @@
+version: "3.4"
+
+volumes:
+  db_data:
+    external: true
+    name: 86938f4ca1a3a9955e33e503eb608114f3b838d57a3d21386b286fd8d11de274
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: geodjango
+    environment:
+      PYTHONDONTWRITEBYTECODE: "no-write"
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: wikiando_db
+      DB_USER: wikirootcito
+      DB_PASSWORD: passwordcita03921!
+    ports:
+      - 8000:8000
+    volumes:
+      - .:/usr/src/app
+    depends_on:
+      - db
+    command: python geodjango/manage.py runserver 0.0.0.0:8000
+    restart: on-failure
+
+  db:
+    image: postgis/postgis:14-3.1-alpine
+    environment:
+      POSTGRES_DB: wikiando_db
+      POSTGRES_USER: wikirootcito
+      POSTGRES_PASSWORD: passwordcita03921!
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    expose:
+      - 5432
